@@ -146,7 +146,7 @@ function LanguageSection() {
 
 function ImportSection({ onImported }: { onImported: () => void }) {
 	const { t } = useI18n();
-	const [file, setFile] = useState<File | null>(null);
+	const [files, setFiles] = useState<File[]>([]);
 	const [dragging, setDragging] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [status, setStatus] = useState('');
@@ -154,17 +154,23 @@ function ImportSection({ onImported }: { onImported: () => void }) {
 	function handleDrop(event: DragEvent) {
 		event.preventDefault();
 		setDragging(false);
-		const dropped = event.dataTransfer.files[0];
-		if (dropped) setFile(dropped);
+		const dropped = Array.from(event.dataTransfer.files);
+		if (dropped.length > 0) setFiles(dropped);
 	}
 
 	async function handleImport() {
-		if (!file) return;
+		if (files.length === 0) return;
 		setBusy(true);
 		try {
-			const { jobs, invalid } = parseApplications(
-				file.name,
-				await file.text()
+			const parsed = await Promise.all(
+				files.map(async (file) =>
+					parseApplications(file.name, await file.text())
+				)
+			);
+			const jobs = parsed.flatMap((result) => result.jobs);
+			const invalid = parsed.reduce(
+				(sum, result) => sum + result.invalid,
+				0
 			);
 			if (jobs.length === 0) {
 				const message = [
@@ -188,7 +194,7 @@ function ImportSection({ onImported }: { onImported: () => void }) {
 				.join(' ');
 			setStatus(message);
 			toast.success(message);
-			setFile(null);
+			setFiles([]);
 			onImported();
 		} catch (error) {
 			console.error(error);
@@ -229,16 +235,19 @@ function ImportSection({ onImported }: { onImported: () => void }) {
 					</span>
 				</span>
 				<span className="text-xs text-text-3">
-					{file
-						? t('preferences.selectedFile', { name: file.name })
+					{files.length > 0
+						? t('preferences.selectedFile', {
+								name: files.map((file) => file.name).join(', '),
+							})
 						: t('preferences.fileTypes')}
 				</span>
 				<input
 					type="file"
+					multiple
 					accept=".csv,.json,text/csv,application/json"
 					className="sr-only"
 					onChange={(e) => {
-						setFile(e.target.files?.[0] ?? null);
+						setFiles(Array.from(e.target.files ?? []));
 						e.target.value = '';
 					}}
 				/>
@@ -262,7 +271,7 @@ function ImportSection({ onImported }: { onImported: () => void }) {
 					{status}
 				</p>
 				<Button
-					disabled={!file || busy}
+					disabled={files.length === 0 || busy}
 					onClick={handleImport}
 					className="px-5">
 					<Upload strokeWidth={2} /> {t('preferences.import')}
