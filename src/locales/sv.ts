@@ -127,10 +127,10 @@ export const sv = {
 	'preferences.importTitle': 'Importera ansökningar',
 	'preferences.importHint':
 		'Ta med ansökningar som du har sparat någon annanstans, till exempel i ett kalkylark.',
-	'preferences.dropPrefix': 'Släpp en fil här eller',
-	'preferences.chooseFile': 'välj en fil',
+	'preferences.dropPrefix': 'Släpp filer här eller',
+	'preferences.chooseFile': 'välj filer',
 	'preferences.fileTypes': 'CSV eller JSON',
-	'preferences.selectedFile': 'Vald fil: {name}',
+	'preferences.selectedFile': 'Valda filer: {name}',
 	'preferences.expectedColumns': 'Förväntade kolumner',
 	'preferences.import': 'Importera',
 	'preferences.imported': '{count} ansökningar har importerats.',

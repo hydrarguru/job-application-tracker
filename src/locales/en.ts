@@ -126,8 +126,8 @@ export const en: Record<keyof typeof sv, string> = {
 	'preferences.importTitle': 'Import applications',
 	'preferences.importHint':
 		"Bring in applications you've tracked somewhere else, like a spreadsheet.",
-	'preferences.dropPrefix': 'Drop a file here or',
-	'preferences.chooseFile': 'choose a file',
+	'preferences.dropPrefix': 'Drop files here or',
+	'preferences.chooseFile': 'choose files',
 	'preferences.fileTypes': 'CSV or JSON',
 	'preferences.selectedFile': 'Selected: {name}',
 	'preferences.expectedColumns': 'Expected columns',
